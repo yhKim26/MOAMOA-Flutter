@@ -5,43 +5,38 @@ import 'package:go_router/go_router.dart';
 import '../../group/domain/entities/member_role.dart';
 import '../../group/presentation/providers/group_providers.dart';
 import 'pages/notice_detail_page.dart';
-import 'pages/notice_list_page.dart';
 import 'pages/notice_write_page.dart';
 
 /// 공지 route 목록. `app/router/app_router.dart` 의 `_featureRoutes` 에 추가합니다.
 ///
-/// - /meetings/:meetingId/notices                    공지 목록
+/// 공지 목록(/meetings/:meetingId/notices)은 MeetingShell 안에 포함되어
+/// group_routes.dart 의 ShellRoute 에서 등록합니다.
+///
 /// - /meetings/:meetingId/notices/new                공지 작성 (관리자만)
 /// - /meetings/:meetingId/notices/:noticeId          공지 상세
 /// - /meetings/:meetingId/notices/:noticeId/edit     공지 수정 (관리자만)
 final List<RouteBase> noticeRoutes = [
+  // 'new' 가 ':noticeId' 보다 먼저 와야 합니다.
   GoRoute(
-    path: '/meetings/:meetingId/notices',
-    builder: (context, state) => NoticeListPage(meetingId: _meetingId(state)),
+    path: '/meetings/:meetingId/notices/new',
+    redirect: _adminOnly,
+    builder: (context, state) =>
+        NoticeWritePage(meetingId: _meetingId(state)),
+  ),
+  GoRoute(
+    path: '/meetings/:meetingId/notices/:noticeId',
+    builder: (context, state) => NoticeDetailPage(
+      meetingId: _meetingId(state),
+      noticeId: _noticeId(state),
+    ),
     routes: [
-      // 'new' 가 ':noticeId' 보다 먼저 와야 합니다.
       GoRoute(
-        path: 'new',
+        path: 'edit',
         redirect: _adminOnly,
-        builder: (context, state) =>
-            NoticeWritePage(meetingId: _meetingId(state)),
-      ),
-      GoRoute(
-        path: ':noticeId',
-        builder: (context, state) => NoticeDetailPage(
+        builder: (context, state) => NoticeWritePage(
           meetingId: _meetingId(state),
           noticeId: _noticeId(state),
         ),
-        routes: [
-          GoRoute(
-            path: 'edit',
-            redirect: _adminOnly,
-            builder: (context, state) => NoticeWritePage(
-              meetingId: _meetingId(state),
-              noticeId: _noticeId(state),
-            ),
-          ),
-        ],
       ),
     ],
   ),
